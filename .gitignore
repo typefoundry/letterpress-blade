@@ -1,0 +1,6 @@
+/.php-cs-fixer.cache
+/.phpunit.cache/
+/composer.lock
+/examples/*/dist/
+/vendor/
+/.phpunit.result.cache

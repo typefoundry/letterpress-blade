@@ -1,0 +1,77 @@
+name: CI
+
+on:
+    push:
+    pull_request:
+
+defaults:
+    run:
+        working-directory: letterpress-blade
+
+jobs:
+    tests:
+        name: PHP ${{ matrix.php }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.2', '8.3', '8.4']
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  path: letterpress-blade
+
+            # letterpress: a path repository of composer.json (../letterpress) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: dom, libxml, mbstring, curl
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  working-directory: letterpress-blade
+                  dependency-versions: highest
+
+            - name: Tests
+              run: vendor/bin/phpunit --display-skipped --display-deprecations
+
+    static-analysis:
+        name: PHPStan and code style
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  path: letterpress-blade
+
+            # letterpress: a path repository of composer.json (../letterpress) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: dom, libxml, mbstring, curl
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  working-directory: letterpress-blade
+
+            # For PHP 8.2, the lowest of the package: phpVersion of phpstan.dist.neon
+            - name: PHPStan
+              run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+            - name: Code style
+              run: vendor/bin/php-cs-fixer fix --dry-run --diff

@@ -1,0 +1,77 @@
+{
+    "name": "typefoundry/letterpress-blade",
+    "description": "Letterpress for Blade, without a framework: e-mail templates of <Button> components, built by EmailRendererBuilder. Laravel: typefoundry/letterpress-laravel",
+    "type": "library",
+    "keywords": [
+        "blade",
+        "components",
+        "email",
+        "html-email",
+        "tailwind"
+    ],
+    "license": "MIT",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-mbstring": "*",
+        "illuminate/container": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/events": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/filesystem": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/view": "^11.0 || ^12.0 || ^13.0",
+        "psr/log": "^1.1 || ^2.0 || ^3.0",
+        "typefoundry/letterpress": "^1.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^11.5 || ^12.1",
+        "psr/cache": "^2.0 || ^3.0",
+        "symfony/cache": "^6.4 || ^7.0 || ^8.0",
+        "tailwindphp/tailwindphp": "^1.8",
+        "twig/twig": "^3.21"
+    },
+    "suggest": {
+        "tailwindphp/tailwindphp": "Tailwind utility classes in the templates of the e-mails",
+        "psr/cache": "The built e-mails and the CSS of Tailwind in a PSR-6 pool: EmailRendererBuilder::setCache()"
+    },
+    "autoload": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\Blade\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\Blade\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "check": [
+            "@cs",
+            "@phpstan",
+            "@test"
+        ]
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../letterpress",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+}

@@ -1,0 +1,9 @@
+parameters:
+    # The lowest PHP of the package: the functions and the syntax of a later one are errors
+    phpVersion: 80200
+    level: 6
+    paths:
+        - src
+        - tests
+includes:
+    - vendor/phpstan/phpstan-phpunit/extension.neon
