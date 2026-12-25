@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Blade;
 
 use Illuminate\Support\Str;
+use Typefoundry\Letterpress\Rendering\TagTrace;
 
 /**
  * Rewrites the tags of the components of an e-mail into PHP, before Blade compiles the rest of the template:
@@ -48,11 +49,11 @@ final class ComponentPreCompiler
     /**
      * The open tags, the innermost last; the first one is the template itself.
      *
-     * @var non-empty-list<array{name: string, slot: ?string, output: string, slots: array<string, string>, attributes: list<array{?string, string, ?string}>, control: int, widths: list<?string>, dynamic: bool, newLines: int}>
+     * @var non-empty-list<array{name: string, slot: ?string, output: string, slots: array<string, string>, attributes: list<array{?string, string, ?string}>, control: int, widths: list<?string>, dynamic: bool, newLines: int, place: string}>
      */
     private array $stack = [self::TEMPLATE];
 
-    private const TEMPLATE = ['name' => '', 'slot' => null, 'output' => '', 'slots' => [], 'attributes' => [], 'control' => 0, 'widths' => [], 'dynamic' => false, 'newLines' => 0];
+    private const TEMPLATE = ['name' => '', 'slot' => null, 'output' => '', 'slots' => [], 'attributes' => [], 'control' => 0, 'widths' => [], 'dynamic' => false, 'newLines' => 0, 'place' => ''];
 
     /** @var list<string> the directives open at the position */
     private array $control = [];
@@ -117,9 +118,10 @@ final class ComponentPreCompiler
                 return $this->close($tag[1]);
             }
             if (1 === preg_match('/<('.self::NAME.')/A', $this->input, $tag, 0, $this->position)) {
+                $start = $this->position;
                 $this->position += \strlen($tag[0]);
 
-                return $this->open($tag[1]);
+                return $this->open($tag[1], $start);
             }
             if ('' !== $this->top()['name'] && 1 === preg_match('/<x-slot\b/A', $this->input, $tag, 0, $this->position)) {
                 throw $this->error(\sprintf('A slot of <%s> is <Slot name="footer">, not <x-slot>', $this->top()['name']));
@@ -129,7 +131,10 @@ final class ComponentPreCompiler
         return $this->take(1);
     }
 
-    private function open(string $name): string
+    /**
+     * @param int $tag where it starts
+     */
+    private function open(string $name, int $tag): string
     {
         $start = $this->position;
         $attributes = $this->attributes($name);
@@ -147,7 +152,7 @@ final class ComponentPreCompiler
         if (self::COLUMN === $name && self::ROW === $this->stack[$parent]['name']) {
             $this->stack[$parent]['widths'][] = self::staticClass($attributes);
         }
-        $frame = [...self::TEMPLATE, 'name' => $name, 'attributes' => $attributes, 'control' => \count($this->control), 'newLines' => $newLines];
+        $frame = [...self::TEMPLATE, 'name' => $name, 'attributes' => $attributes, 'control' => \count($this->control), 'newLines' => $newLines, 'place' => TagTrace::id($this->input, $tag)];
         if ($selfClosing) {
             return $this->call($frame);
         }
@@ -207,7 +212,7 @@ final class ComponentPreCompiler
     }
 
     /**
-     * @param array{name: string, output: string, slots: array<string, string>, attributes: list<array{?string, string, ?string}>, newLines: int, ...} $frame
+     * @param array{name: string, output: string, slots: array<string, string>, attributes: list<array{?string, string, ?string}>, newLines: int, place: string, ...} $frame
      */
     private function call(array $frame): string
     {
@@ -222,7 +227,7 @@ final class ComponentPreCompiler
         );
 
         return '<?php echo $__letterpress->component('.self::literal($frame['name']).', ['.implode(', ', $props).']'.str_repeat("\n", $frame['newLines'])
-            .', ['.implode(', ', $closures).'], '.([] !== $closures ? 'get_defined_vars()' : '[]').')'
+            .', ['.implode(', ', $closures).'], '.([] !== $closures ? 'get_defined_vars()' : '[]').', '.self::literal($frame['place']).')'
             .("\n" === ($this->input[$this->position] ?? '') ? ', "\n"' : '').'; ?>';
     }
 
@@ -424,7 +429,7 @@ final class ComponentPreCompiler
     }
 
     /**
-     * @return array{name: string, slot: ?string, output: string, slots: array<string, string>, attributes: list<array{?string, string, ?string}>, control: int, widths: list<?string>, dynamic: bool, newLines: int}
+     * @return array{name: string, slot: ?string, output: string, slots: array<string, string>, attributes: list<array{?string, string, ?string}>, control: int, widths: list<?string>, dynamic: bool, newLines: int, place: string}
      */
     private function top(): array
     {

@@ -19,6 +19,7 @@ use Typefoundry\Letterpress\Inspection\Profile\ComponentProfile;
 use Typefoundry\Letterpress\Inspection\Profile\RenderProfile;
 use Typefoundry\Letterpress\RenderedEmail;
 use Typefoundry\Letterpress\Rendering\EmailProcessor;
+use Typefoundry\Letterpress\Rendering\TagTrace;
 use Typefoundry\Letterpress\TemplateSyntax;
 use Typefoundry\Letterpress\Theme\Themes;
 use Typefoundry\Letterpress\Utm\UtmTagger;
@@ -55,6 +56,14 @@ final class EmailRenderer
         private readonly ?RenderCacheInterface $cache = null,
         private readonly ?LoggerInterface $logger = null,
     ) {
+    }
+
+    /**
+     * Shows which tag has made which element, for the preview.
+     */
+    public function getTagTrace(): TagTrace
+    {
+        return $this->runtime->tagTrace();
     }
 
     public function getThemes(): Themes

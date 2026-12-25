@@ -28,6 +28,7 @@ use Typefoundry\Letterpress\Inspection\Profile\ComponentProfiler;
 use Typefoundry\Letterpress\Rendering\RenderContext;
 use Typefoundry\Letterpress\Rendering\RendersHtml;
 use Typefoundry\Letterpress\Rendering\Stack;
+use Typefoundry\Letterpress\Rendering\TagTrace;
 use Typefoundry\Letterpress\Syntax\DataEscaper;
 use Typefoundry\Letterpress\Syntax\SubstitutionWriter;
 use Typefoundry\Letterpress\TemplateSyntax;
@@ -68,6 +69,8 @@ final class EmailRuntime
 
     private readonly MarkdownRenderer $markdown;
 
+    private readonly TagTrace $tagTrace;
+
     private ?\Closure $frameworks = null;
 
     private ?Stylesheets $stylesheets = null;
@@ -87,6 +90,7 @@ final class EmailRuntime
         $this->profiler = new ComponentProfiler();
         $this->pipeline = new PropsPipeline($themes, $this->warnings);
         $this->markdown = new MarkdownRenderer();
+        $this->tagTrace = new TagTrace();
     }
 
     /**
@@ -119,6 +123,16 @@ final class EmailRuntime
     public function warn(string $message, string $hint = ''): void
     {
         $this->warnings->add($message, $hint);
+    }
+
+    /**
+     * Shows which tag has made which element, for the preview.
+     *
+     * @internal
+     */
+    public function tagTrace(): TagTrace
+    {
+        return $this->tagTrace;
     }
 
     /**
@@ -165,14 +179,15 @@ final class EmailRuntime
      * @param array<array-key, mixed>                             $props
      * @param array<string, \Closure(array<string, mixed>): void> $slots print the content and the slots
      * @param array<string, mixed>                                $scope the variables around the tag
+     * @param string|null                                         $place of the tag: TagTrace::id()
      *
      * @internal called by the compiled templates
      */
-    public function component(string $name, array $props, array $slots = [], array $scope = []): string
+    public function component(string $name, array $props, array $slots = [], array $scope = [], ?string $place = null): string
     {
         $this->profiler->enter($name);
         try {
-            return $this->render($name, $props, $slots, $scope);
+            return $this->render($name, $props, $slots, $scope, $place);
         } finally {
             $this->profiler->leave();
         }
@@ -183,7 +198,7 @@ final class EmailRuntime
      * @param array<string, \Closure(array<string, mixed>): void> $slots
      * @param array<string, mixed>                                $scope
      */
-    private function render(string $name, array $props, array $slots, array $scope): string
+    private function render(string $name, array $props, array $slots, array $scope, ?string $place): string
     {
         // @class([...]), :class="[...]"
         if (\is_array($props['class'] ?? null)) {
@@ -214,7 +229,7 @@ final class EmailRuntime
         if (null === $class) {
             $attributes = array_filter($props, static fn (mixed $value): bool => \is_scalar($value) || $value instanceof \Stringable && !$value instanceof EmailSlot);
 
-            return $this->renderTemplate($metadata->template, $props, $this->neutralized($attributes), [self::GIVEN => [$name, $props]], $slots, $scope, $layout);
+            return $this->tagTrace->mark($this->renderTemplate($metadata->template, $props, $this->neutralized($attributes), [self::GIVEN => [$name, $props]], $slots, $scope, $layout), $place);
         }
 
         $builtin = BuiltinComponents::isBuiltinClass($class);
@@ -228,7 +243,7 @@ final class EmailRuntime
         $attributes = $this->neutralized($attributes);
 
         if (!$component instanceof RendersHtml) {
-            return $this->renderTemplate($metadata->template, get_object_vars($component), $attributes, ['component' => $component], $slots, $scope, $layout);
+            return $this->tagTrace->mark($this->renderTemplate($metadata->template, get_object_vars($component), $attributes, ['component' => $component], $slots, $scope, $layout), $place);
         }
         if ($component instanceof Html) {
             $this->html = $component;
@@ -259,7 +274,7 @@ final class EmailRuntime
         ));
 
         // The gap of the box around above it
-        return Stack::before($class, $layout[RenderContext::STACK] ?? null, $component).$html;
+        return Stack::before($class, $layout[RenderContext::STACK] ?? null, $component).$this->tagTrace->mark($html, $place);
     }
 
     /**

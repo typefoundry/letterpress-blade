@@ -14,7 +14,7 @@ use Illuminate\View\Compilers\BladeCompiler;
 final class EmailBladeCompiler extends BladeCompiler
 {
     /** Changes with the PHP this package writes: the templates compiled by another version are not taken */
-    private const VERSION = '1';
+    private const VERSION = '2';
 
     private readonly ComponentPreCompiler $components;
 

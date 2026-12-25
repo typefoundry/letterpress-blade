@@ -10,6 +10,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Typefoundry\Letterpress\Blade\TemplateSyntaxException;
 use Typefoundry\Letterpress\Blade\Tests\Fixtures\OrderEmail;
 use Typefoundry\Letterpress\Blade\Tests\Fixtures\Price;
+use Typefoundry\Letterpress\Rendering\TagTrace;
 use Typefoundry\Letterpress\TemplateSyntax;
 use Typefoundry\Letterpress\Theme\Theme;
 
@@ -134,6 +135,19 @@ final class RenderingTest extends TestCase
         $written = self::email('<Row><Column><Img src="https://example.com/a.png" alt="" /></Column><Column><Text>Item</Text></Column></Row>')->html;
 
         self::assertSame($written, $html);
+    }
+
+    public function testTheTraceOfTheTagsIsForThePreviewOnly(): void
+    {
+        $source = '<Html><Body><Container>@foreach (["Ann", "Tim"] as $name)<Text>{{ $name }}</Text>@endforeach<Order:LineItem>a</Order:LineItem></Container></Body></Html>';
+        $renderer = self::builder()->build();
+
+        $traced = $renderer->getTagTrace()->during(static fn (): string => $renderer->renderString($source)->html);
+        self::assertSame(2, preg_match_all('/<p data-lp-tag="'.TagTrace::id($source, (int) strpos($source, '<Text>')).'"[^>]*>(?:Ann|Tim)</', $traced));
+        self::assertStringContainsString('data-lp-tag="'.TagTrace::id($source, (int) strpos($source, '<Order:LineItem>')).' ', $traced);
+        $plain = $renderer->renderString($source)->html;
+        self::assertSame($plain, preg_replace('/ data-lp-tag="[^"]*"/', '', $traced));
+        self::assertStringNotContainsString('data-lp-tag', $plain);
     }
 
     public function testTheThemeAndTheTemplateEngineOfTheDocument(): void
