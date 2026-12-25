@@ -10,7 +10,6 @@
         "tailwind"
     ],
     "license": "MIT",
-    "version": "1.0.0",
     "require": {
         "php": "^8.2",
         "ext-dom": "*",
@@ -70,7 +69,10 @@
             "type": "path",
             "url": "../letterpress",
             "options": {
-                "symlink": true
+                "symlink": true,
+                "versions": {
+                    "typefoundry/letterpress": "1.0.0"
+                }
             }
         }
     ]
