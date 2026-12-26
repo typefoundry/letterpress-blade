@@ -83,7 +83,7 @@ final class EmailRendererBuilder
     /** @var array{css: string, stateCacheFile: ?string}|null */
     private ?array $tailwind = null;
 
-    private bool $minify = true;
+    private bool|HtmlMinifier $minify = true;
 
     private ?LoggerInterface $logger = null;
 
@@ -237,7 +237,7 @@ final class EmailRendererBuilder
         return $this;
     }
 
-    public function setMinify(bool $minify): self
+    public function setMinify(bool|HtmlMinifier $minify): self
     {
         $this->minify = $minify;
 
@@ -317,7 +317,7 @@ final class EmailRendererBuilder
             $registry,
             $themes,
             $stylesheets,
-            new EmailProcessor($cssProviders, minifier: $this->minify ? new HtmlMinifier() : null),
+            new EmailProcessor($cssProviders, minifier: true === $this->minify ? new HtmlMinifier() : ($this->minify ?: null)),
             new UtmTagger(...$this->utm),
             $directory,
             $cache,

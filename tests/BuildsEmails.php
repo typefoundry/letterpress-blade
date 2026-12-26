@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Blade\Tests;
 
 use Typefoundry\Letterpress\Blade\EmailRendererBuilder;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\Inspection\Lint\EmailWarning;
 use Typefoundry\Letterpress\RenderedEmail;
 use Typefoundry\Letterpress\TemplateSyntax;
@@ -11,7 +12,7 @@ trait BuildsEmails
 {
     private static function builder(): EmailRendererBuilder
     {
-        return EmailRendererBuilder::create()
+        return EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))
             ->addTemplatePath(__DIR__.'/views')
             ->setComponentDirectory('emails/components')
             ->setCacheDirectory(sys_get_temp_dir().'/letterpress-blade-tests');
