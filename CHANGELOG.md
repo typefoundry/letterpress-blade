@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.2.3
+
+-   A message forwarded in the new Outlook: the text of a `<Button>` with a width went to a second line, the names of the
+    columns of `<Table cards>` were shown in every cell, `<MobileOnly>`, `<DarkOnly>`
+    and the `darkSrc` of `<Img>` were shown always
+
 ## 1.2.2
 
 -   A box with a background and a color of its text that do not change in the dark mode keeps both: the light text of the
