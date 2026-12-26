@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.2.5
+
+-   The dark mode in the new Outlook: the light text of a dark theme was on the light page. It drops the rules with
+    `:not()`, the background of the page and of `<Code>` had one
+
 ## 1.2.4
 
 -   Outlook.com and the Outlook apps dropped the rules of `<style>` after the first `@media`: the minifier wrote `}}`
