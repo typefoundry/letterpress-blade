@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.2.4
+
+-   Outlook.com and the Outlook apps dropped the rules of `<style>` after the first `@media`: the minifier wrote `}}`
+-   No `bgcolor` of a gradient (`background: linear-gradient(…)`): it is not a color, some clients showed a random one
+
 ## 1.2.3
 
 -   A message forwarded in the new Outlook: the text of a `<Button>` with a width went to a second line, the names of the
