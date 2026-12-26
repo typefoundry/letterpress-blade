@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.2.2
+
+-   A box with a background and a color of its text that do not change in the dark mode keeps both: the light text of the
+    dark mode of the theme was put on the light background
+-   The preview warns of a text hard to read in the dark mode: a box with a light background and no color of its text
+
 ## 1.2.1
 
 -   A long word or a link written out breaks at the end of the line: it made the whole e-mail wider than the phone
