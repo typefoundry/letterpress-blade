@@ -177,17 +177,18 @@ final class EmailRuntime
 
     /**
      * @param array<array-key, mixed>                             $props
-     * @param array<string, \Closure(array<string, mixed>): void> $slots print the content and the slots
-     * @param array<string, mixed>                                $scope the variables around the tag
-     * @param string|null                                         $place of the tag: TagTrace::id()
+     * @param array<string, \Closure(array<string, mixed>): void> $slots  print the content and the slots
+     * @param array<string, mixed>                                $scope  the variables around the tag
+     * @param string|null                                         $place  of the tag: TagTrace::id()
+     * @param object|null                                         $object the component itself, made by the application
      *
      * @internal called by the compiled templates
      */
-    public function component(string $name, array $props, array $slots = [], array $scope = [], ?string $place = null): string
+    public function component(string $name, array $props, array $slots = [], array $scope = [], ?string $place = null, ?object $object = null): string
     {
         $this->profiler->enter($name);
         try {
-            return $this->render($name, $props, $slots, $scope, $place);
+            return $this->render($name, $props, $slots, $scope, $place, $object);
         } finally {
             $this->profiler->leave();
         }
@@ -198,7 +199,7 @@ final class EmailRuntime
      * @param array<string, \Closure(array<string, mixed>): void> $slots
      * @param array<string, mixed>                                $scope
      */
-    private function render(string $name, array $props, array $slots, array $scope, ?string $place): string
+    private function render(string $name, array $props, array $slots, array $scope, ?string $place, ?object $object): string
     {
         // @class([...]), :class="[...]"
         if (\is_array($props['class'] ?? null)) {
@@ -237,8 +238,14 @@ final class EmailRuntime
             // An object that prints itself (Carbon, a string of Str::of()) is data as its string is
             $props = array_map(static fn (mixed $value): mixed => $value instanceof \Stringable ? (string) $value : $value, $props);
         }
-        $component = $builtin ? new $class() : $this->components->create($class);
-        $attributes = [...PropsMounter::mount($name, $component, $props), ...$resolved['attributes']];
+        if (null !== $object) {
+            $component = $object;
+            PropsMounter::checkRequired($name, $component);
+            $attributes = [];
+        } else {
+            $component = $builtin ? new $class() : PropsMounter::create($name, $class, $props, $this->components);
+            $attributes = [...PropsMounter::mount($name, $component, $props), ...$resolved['attributes']];
+        }
         $this->pipeline->check($name, $class, array_map('strval', array_keys($attributes)), $props, (array) $classProps);
         $attributes = $this->neutralized($attributes);
 
@@ -397,6 +404,10 @@ final class EmailRuntime
         }
         if ($value instanceof Htmlable) {
             return (string) $value->toHtml();
+        }
+        // An object with #[AsEmailComponent] made by the application: as its tag
+        if (ComponentRegistry::isComponent($value)) {
+            return $this->component($this->registry->ofObject($value)->name, get_object_vars($value), object: $value);
         }
 
         return (string) $this->escaper->escapeHtml(self::plain($value));

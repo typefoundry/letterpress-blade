@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.2.8
+
+-   A component made in PHP: `{{ $block }}` prints an object with `#[AsEmailComponent]`, `new Cart($items)`, as its tag
+-   The data of a component can be in its constructor, `__construct(public array $items)`: its public arguments are the props
+    of the tag
+
 ## 1.2.7
 
 -   The rules of the names of the other boxes, `.Section`, `.Column`, `.Row`, `.Container`, `.Body`, `.Background`, take any
