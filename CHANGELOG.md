@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.2.6
+
+-   The text styles of a rule `.Button { … }` (`font-family`, `font-size`, `letter-spacing`), on phones too, and
+    `.Button:hover` were in no e-mail: they are on the link of the button now, as the ones of a class
+
 ## 1.2.5
 
 -   The dark mode in the new Outlook: the light text of a dark theme was on the light page. It drops the rules with
