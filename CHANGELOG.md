@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.2.7
+
+-   The rules of the names of the other boxes, `.Section`, `.Column`, `.Row`, `.Container`, `.Body`, `.Background`, take any
+    CSS too, as `.Button` in 1.2.6: a `box-shadow`, a font, `letter-spacing` were in no e-mail
+
 ## 1.2.6
 
 -   The text styles of a rule `.Button { … }` (`font-family`, `font-size`, `letter-spacing`), on phones too, and
